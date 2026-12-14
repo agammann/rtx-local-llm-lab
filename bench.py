@@ -106,6 +106,8 @@ def tokens_per_second(response):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", action="version", version="RTX Local LLM Lab " + VERSION)
+    parser.add_argument("--preflight", action="store_true",
+                        help="Check local Ollama and the installed model without generating or saving results")
     parser.add_argument("--model", default="qwen3:1.7b")
     parser.add_argument("--url", default="http://127.0.0.1:11434")
     parser.add_argument("--runs", type=int, default=3)
@@ -125,7 +127,9 @@ def main():
         parser.error("--url is not a valid local Ollama URL")
     if endpoint.scheme != "http" or endpoint.hostname not in {"localhost", "127.0.0.1", "::1"} or endpoint.username or endpoint.password or endpoint.query or endpoint.fragment or endpoint.path not in {"", "/"}:
         parser.error("--url must be a loopback HTTP Ollama URL without credentials, a path or query")
-    if args.output and args.output.exists() and not args.overwrite:
+    if args.preflight:
+        print(f"Requires Python 3.10+, Ollama running at {args.url} and local model {args.model!r}.", flush=True)
+    elif args.output and args.output.exists() and not args.overwrite:
         parser.error("output already exists; choose a new filename or use --overwrite")
 
     try:
@@ -143,6 +147,10 @@ def main():
         model_digest = installed.get("digest")
         if not isinstance(model_digest, str) or not model_digest.strip():
             raise RuntimeError("/api/tags did not report a valid model digest")
+
+        if args.preflight:
+            print(f"Preflight passed: Ollama {version}, {args.model} ({model_digest}). No benchmark run.")
+            return 0
 
         running_before = models(request("/api/ps"), "/api/ps")
         initial_model_loaded = matching_loaded_model(running_before, args.model, model_digest) is not None
@@ -216,10 +224,16 @@ def main():
             f"Ollama reports {record['loaded_model_vram_bytes']:,} bytes in VRAM"
         )
     except KeyboardInterrupt:
+        if args.preflight:
+            print("Preflight stopped.", file=sys.stderr)
+            return 130
         print("Benchmark stopped. No incomplete result was saved.", file=sys.stderr)
         return 130
     except (OSError, RuntimeError, KeyError, ValueError) as exc:
-        print(f"Benchmark failed: {exc}", file=sys.stderr)
+        if args.preflight:
+            print(f"Preflight failed: {exc}. Check that Ollama is running and the model is local.", file=sys.stderr)
+        else:
+            print(f"Benchmark failed: {exc}", file=sys.stderr)
         return 1
     return 0
 

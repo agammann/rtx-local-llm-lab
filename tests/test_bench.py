@@ -13,7 +13,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "bench.py"
 
 
 class BenchmarkTests(unittest.TestCase):
-    def run_benchmark(self, resident=False, invalid=None, get_overrides=None, existing=False, overwrite=False):
+    def run_benchmark(self, resident=False, invalid=None, get_overrides=None, existing=False, overwrite=False, preflight=False):
         calls = []
         model = {"name": "fixture:latest", "digest": "fixture-digest", "size": 123, "size_vram": 0}
 
@@ -64,6 +64,8 @@ class BenchmarkTests(unittest.TestCase):
                 command = [sys.executable, str(SCRIPT), "--url",
                     f"http://127.0.0.1:{server.server_port}", "--model", model["name"],
                     "--runs", "2", "--output", str(output)]
+                if preflight:
+                    command.append("--preflight")
                 if overwrite:
                     command.append("--overwrite")
                 result = subprocess.run(command, capture_output=True, text=True, timeout=30)
@@ -72,6 +74,22 @@ class BenchmarkTests(unittest.TestCase):
             finally:
                 server.shutdown()
                 worker.join()
+
+    def test_preflight_only_reads_metadata(self):
+        for overrides, code, message in [
+            ({}, 0, "No benchmark run"),
+            ({"/api/version": {}}, 1, "Preflight failed"),
+            ({"/api/tags": {"models": []}}, 2, "not installed"),
+            ({"/api/tags": {"models": [{"name": "fixture:latest", "remote_model": "remote"}]}}, 1, "remote"),
+        ]:
+            with self.subTest(overrides=overrides):
+                result, record, calls = self.run_benchmark(preflight=True, get_overrides=overrides)
+                self.assertEqual(result.returncode, code, result.stderr)
+                self.assertIn(message, result.stdout + result.stderr)
+                self.assertIn("Ollama", result.stdout)
+                self.assertIn("fixture:latest", result.stdout)
+                self.assertEqual(calls, ["/api/version"] if "/api/version" in overrides else ["/api/version", "/api/tags"])
+                self.assertIsNone(record)
 
     def test_resident_model_is_warmup_not_cold(self):
         result, record, calls = self.run_benchmark(resident=True)
@@ -184,6 +202,13 @@ class BenchmarkTests(unittest.TestCase):
             self.assertIn("Benchmark failed", result.stderr)
             self.assertNotIn("Traceback", result.stderr)
             self.assertFalse(output.exists())
+
+            preflight = subprocess.run([sys.executable, str(SCRIPT), "--preflight", "--url",
+                f"http://127.0.0.1:{port}", "--timeout", "1"], capture_output=True, text=True, timeout=5)
+            self.assertEqual(preflight.returncode, 1)
+            self.assertIn("Preflight failed", preflight.stderr)
+            self.assertIn("qwen3:1.7b", preflight.stdout)
+            self.assertIn("Ollama", preflight.stdout)
 
     def test_remote_models_are_rejected_before_generation(self):
         for field in ['remote_host', 'remote_model']:

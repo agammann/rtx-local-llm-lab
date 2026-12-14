@@ -13,9 +13,12 @@ This is a small command-line lab for developers. It uses Python's standard libra
 ```powershell
 python .\bench.py --version
 ollama pull qwen3:1.7b
+python .\bench.py --preflight --model qwen3:1.7b
 python .\bench.py --model qwen3:1.7b --runs 2 --output outputs\my-first-result.json
 ollama ps
 ```
+
+Run `--preflight` on its own to check the defaults, or supply the same `--url` and `--model` as the benchmark. It reads only the Ollama version and installed model list. If it fails, start Ollama and check the exact tag with `ollama list` before retrying. A pass confirms metadata only. It generates no text, measures no performance and writes no result.
 
 Models reported as remote or cloud are rejected before generation. The tool uses locally installed weights only.
 
