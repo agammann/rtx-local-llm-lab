@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- Add `--preflight` to check the local Ollama version and installed model metadata without generating text or writing a result.
+- Show how to check the selected model before a first run.
+
 ## 1.0.2
 
 - Require a nonblank installed model digest before generation.
