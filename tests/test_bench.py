@@ -209,6 +209,18 @@ class BenchmarkTests(unittest.TestCase):
             self.assertIn("Preflight failed", preflight.stderr)
             self.assertIn("qwen3:1.7b", preflight.stdout)
             self.assertIn("Ollama", preflight.stdout)
+            for run in (preflight, result):
+                self.assertIn(f"Could not reach Ollama at http://127.0.0.1:{port}", run.stderr)
+                self.assertIn("Start Ollama", run.stderr)
+                self.assertNotRegex(run.stderr, r"Traceback|urlopen|Errno|WinError|ConnectionRefusedError")
+            self.assertFalse(output.exists())
+
+    def test_preflight_rejects_credentials_without_printing_them(self):
+        result = subprocess.run([sys.executable, str(SCRIPT), "--preflight", "--url",
+            "http://user:private-value@localhost:11434"], capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("without credentials", result.stderr)
+        self.assertNotIn("private-value", result.stdout + result.stderr)
 
     def test_remote_models_are_rejected_before_generation(self):
         for field in ['remote_host', 'remote_model']:

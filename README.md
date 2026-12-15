@@ -20,6 +20,8 @@ ollama ps
 
 Run `--preflight` on its own to check the defaults, or supply the same `--url` and `--model` as the benchmark. It reads only the Ollama version and installed model list. If it fails, start Ollama and check the exact tag with `ollama list` before retrying. A pass confirms metadata only. It generates no text, measures no performance and writes no result.
 
+If Ollama is unavailable, open the [saved Qwen3 1.7B result](results/2026-10-08-v1-qwen3-1.7b.json) to inspect a previous session’s responses and timings offline.
+
 Models reported as remote or cloud are rejected before generation. The tool uses locally installed weights only.
 
 The default endpoint is `http://127.0.0.1:11434`, Ollama's desktop port. A first result makes **three generation requests**, one initial request and two measured warm requests, plus metadata reads. The output names the file saved, its warm mean generation rate and Ollama's VRAM figure. Open the JSON to inspect every response and timing. The source release contains no model weights; `ollama pull` separately downloads the selected model.

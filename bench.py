@@ -9,6 +9,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -21,6 +22,10 @@ PROMPT = (
     "source. Do not add other checks. /no_think"
 )
 VERSION = "1.0.3"
+
+
+class OllamaUnavailable(RuntimeError):
+    """The local Ollama request failed at the transport layer."""
 
 
 class RejectRedirect(urllib.request.HTTPRedirectHandler):
@@ -40,8 +45,13 @@ def api_json(base_url, path, payload=None, timeout=180):
         data=data,
         headers={"Content-Type": "application/json"},
     )
-    with LOCAL_OPENER.open(request, timeout=timeout) as response:
-        result = json.load(response)
+    try:
+        with LOCAL_OPENER.open(request, timeout=timeout) as response:
+            result = json.load(response)
+    except urllib.error.HTTPError:
+        raise
+    except (urllib.error.URLError, ConnectionError, TimeoutError) as exc:
+        raise OllamaUnavailable from exc
     if not isinstance(result, dict):
         raise RuntimeError(f"{path} did not return a JSON object")
     if result.get("error"):
@@ -122,13 +132,17 @@ def main():
         parser.error("--context and --timeout must be positive")
     try:
         endpoint = urllib.parse.urlsplit(args.url)
-        _port = endpoint.port
+        port = endpoint.port
     except ValueError:
         parser.error("--url is not a valid local Ollama URL")
-    if endpoint.scheme != "http" or endpoint.hostname not in {"localhost", "127.0.0.1", "::1"} or endpoint.username or endpoint.password or endpoint.query or endpoint.fragment or endpoint.path not in {"", "/"}:
+    if (endpoint.scheme != "http" or endpoint.hostname not in {"localhost", "127.0.0.1", "::1"}
+            or endpoint.username is not None or endpoint.password is not None
+            or endpoint.query or endpoint.fragment or endpoint.path not in {"", "/"}):
         parser.error("--url must be a loopback HTTP Ollama URL without credentials, a path or query")
+    host = "[::1]" if endpoint.hostname == "::1" else endpoint.hostname
+    origin = f"http://{host}:{port}" if port is not None else f"http://{host}"
     if args.preflight:
-        print(f"Requires Python 3.10+, Ollama running at {args.url} and local model {args.model!r}.", flush=True)
+        print(f"Requires Python 3.10+, Ollama running at {origin} and local model {args.model!r}.", flush=True)
     elif args.output and args.output.exists() and not args.overwrite:
         parser.error("output already exists; choose a new filename or use --overwrite")
 
@@ -229,6 +243,11 @@ def main():
             return 130
         print("Benchmark stopped. No incomplete result was saved.", file=sys.stderr)
         return 130
+    except OllamaUnavailable:
+        action = "Preflight" if args.preflight else "Benchmark"
+        print(f"{action} failed: Could not reach Ollama at {origin}. "
+              "Start Ollama, check the port and retry.", file=sys.stderr)
+        return 1
     except (OSError, RuntimeError, KeyError, ValueError) as exc:
         if args.preflight:
             print(f"Preflight failed: {exc}. Check that Ollama is running and the model is local.", file=sys.stderr)
