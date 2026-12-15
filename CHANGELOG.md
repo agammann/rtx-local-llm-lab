@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4
+
+- Show the local endpoint and how to retry when preflight or a benchmark cannot reach Ollama.
+- Link to a saved session for offline review.
+
 ## 1.0.3
 
 - Add `--preflight` to check the local Ollama version and installed model metadata without generating text or writing a result.
