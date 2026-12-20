@@ -43,7 +43,7 @@ class BenchmarkTests(unittest.TestCase):
                         "total_duration": 2_000_000_000, "load_duration": 1_000_000,
                         "eval_duration": 1_000_000_000, "eval_count": 10}
                 if invalid:
-                    body.update(invalid)
+                    body.update(invalid(calls) if callable(invalid) else invalid)
                 self.reply(body)
 
             def reply(self, body):
@@ -157,6 +157,27 @@ class BenchmarkTests(unittest.TestCase):
                 self.assertIn("selected model digest", result.stderr)
                 self.assertEqual(record, {"previous": True})
                 self.assertEqual(calls.count("/api/generate"), 3)
+
+    def test_generation_model_mismatch_stops_before_saving(self):
+        for model, run in [("other:latest", 1), ("fixture:other", 2), ("team/fixture", 1), (None, 1), ([], 1)]:
+            with self.subTest(model=model, run=run):
+                def reply(calls):
+                    return {"model": model if calls.count("/api/generate") == run else "fixture:latest"}
+                result, record, calls = self.run_benchmark(invalid=reply, existing=True, overwrite=True)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("generation model", result.stderr)
+                self.assertEqual(result.stdout, "")
+                self.assertEqual(record, {"previous": True})
+                self.assertEqual(calls.count("/api/generate"), run)
+
+    def test_generation_accepts_canonical_names_and_same_digest_aliases(self):
+        tags = {"models": [{"name": name, "digest": "fixture-digest"}
+                           for name in ("fixture:latest", "team/alias:v2")]}
+        for model in ("fixture", "registry.ollama.ai/library/fixture:latest", "team/alias:v2"):
+            with self.subTest(model=model):
+                result, record, _ = self.run_benchmark(invalid={"model": model}, get_overrides={"/api/tags": tags})
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(record["model"], "fixture:latest")
 
     def test_invalid_measurements_fail_without_writing_results(self):
         for invalid in ({"eval_duration": 0}, {"eval_count": None}, {"load_duration": -1}):

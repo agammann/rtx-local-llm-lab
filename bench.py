@@ -66,6 +66,16 @@ def models(response, endpoint):
     return items
 
 
+def canonical_model(name):
+    # Ollama abbreviates the default registry, namespace and tag.
+    name = name.lower()
+    if "/" not in name:
+        name = "library/" + name
+    if name.count("/") == 1:
+        name = "registry.ollama.ai/" + name
+    return name if ":" in name.rsplit("/", 1)[-1] else name + ":latest"
+
+
 def matching_loaded_model(items, name, digest):
     exact = next((item for item in items if item.get("digest") == digest), None)
     if exact is not None:
@@ -168,6 +178,13 @@ def main():
 
         running_before = models(request("/api/ps"), "/api/ps")
         initial_model_loaded = matching_loaded_model(running_before, args.model, model_digest) is not None
+        aliases = {
+            canonical_model(name)
+            for item in tags + running_before
+            if item.get("digest") == model_digest and not (item.get("remote_host") or item.get("remote_model"))
+            for name in (item.get("name"), item.get("model"))
+            if isinstance(name, str) and name.strip()
+        }
         responses = []
         # A previously loaded model has a warm-up request, not a cold load.
         for index in range(args.runs + 1):
@@ -181,6 +198,10 @@ def main():
             })
             if result.get("remote_host") or result.get("remote_model"):
                 raise RuntimeError("runtime returned a remote response; no local measurement was saved")
+            if "model" in result:
+                reported = result["model"]
+                if not isinstance(reported, str) or canonical_model(reported) not in aliases:
+                    raise RuntimeError("generation model does not match the selected model")
             if result.get("done") is not True:
                 raise RuntimeError("generation did not complete")
             for field in ("total_duration", "load_duration"):

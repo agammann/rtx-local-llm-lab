@@ -36,6 +36,8 @@ The tool accepts loopback HTTP endpoints (`127.0.0.1`, `localhost` or `::1`). It
 
 The installed model must report a nonblank string digest before generation. Reported loaded digests select residency and final allocation. Runtime entries that omit their digest can match the selected tag. A final digest mismatch stops the measurement and preserves an earlier output file.
 
+On main, each generation that reports a model must match the selected tag or a local alias with the same digest in the installed or initially loaded list. Ollama's default registry, `library` namespace and `:latest` tag may be omitted. A mismatch stops the run before saving, even with `--overwrite`.
+
 If you started the model solely for this session, unload it when finished:
 
 ```powershell
