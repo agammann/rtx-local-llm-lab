@@ -209,15 +209,18 @@ def main():
                     raise RuntimeError(f"generation returned missing or invalid {field}")
             if not isinstance(result.get("response"), str):
                 raise RuntimeError("generation did not return response text")
+            prompt_tokens = result.get("prompt_eval_count")
+            if "prompt_eval_count" in result and (type(prompt_tokens) is not int or prompt_tokens < 0):
+                raise RuntimeError("generation returned invalid prompt_eval_count")
             responses.append({
                 "phase": ("warmup" if initial_model_loaded else "cold") if index == 0 else "warm",
                 "total_ms": round(result["total_duration"] / 1_000_000, 2),
                 "load_ms": round(result["load_duration"] / 1_000_000, 2),
-                "prompt_tokens": result.get("prompt_eval_count"),
+                "prompt_tokens": prompt_tokens,
                 "output_tokens": result.get("eval_count"),
                 "generation_tokens_per_second": tokens_per_second(result),
                 "done_reason": result.get("done_reason"),
-                "response": result.get("response", "").strip(),
+                "response": result["response"],
             })
 
         running = models(request("/api/ps"), "/api/ps")

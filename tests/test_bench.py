@@ -179,8 +179,17 @@ class BenchmarkTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(record["model"], "fixture:latest")
 
+    def test_preserves_response_whitespace_and_zero_prompt_tokens(self):
+        text = "  indented\n\n"
+        result, record, _ = self.run_benchmark(invalid={"response": text, "prompt_eval_count": 0})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for run in record["runs"]:
+            self.assertEqual(run["response"], text)
+            self.assertEqual(run["prompt_tokens"], 0)
+
     def test_invalid_measurements_fail_without_writing_results(self):
-        for invalid in ({"eval_duration": 0}, {"eval_count": None}, {"load_duration": -1}):
+        for invalid in ({"eval_duration": 0}, {"eval_count": None}, {"load_duration": -1},
+                        {"prompt_eval_count": -1}, {"prompt_eval_count": False}, {"prompt_eval_count": None}):
             with self.subTest(invalid=invalid):
                 result, record, _calls = self.run_benchmark(invalid=invalid)
                 self.assertEqual(result.returncode, 1)
