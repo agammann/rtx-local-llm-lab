@@ -2,6 +2,8 @@
 
 Measure a local Ollama model's generation rate, first-request loading time and reported VRAM allocation. Keep the exact model digest, runtime settings and generated text beside the timings.
 
+**[Explore the saved benchmark](https://project-demos.alx21.chatgpt.site/rtx-local-llm-lab/)** · [Demo source](https://github.com/agammann/rtx-local-llm-lab/blob/main/docs/try-it.html)
+
 This is a small command-line lab for developers. It uses Python's standard library, runs against a local Ollama server, and needs no API key or paid model service. It measures one fixed monitor-check prompt; it does not establish general model speed or answer quality.
 
 In [one recorded session](results/2026-10-08-v1-qwen3-1.7b.json), Qwen3 1.7B averaged **111.87 tokens per second** on an RTX 3050 6GB Laptop GPU. The average uses the two warm requests. The file also includes the cold start so you can compare all three timings.

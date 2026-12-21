@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RTX Local LLM Lab · Saved benchmark sessions</title>
+<style>
+:root{color-scheme:dark;--bg:#101315;--panel:#191e21;--line:#374044;--text:#f4f6f5;--mute:#b4bfc3;--accent:#bbf572;--mono:ui-monospace,Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{background:var(--bg);margin:0;color:var(--text);font:16px/1.5 Arial,sans-serif}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wrap{max-width:1200px;padding:0 34px;margin:auto}
+header{border-bottom:1px solid var(--line)}
+header .row{min-height:70px}
+.brand{font-weight:700;font-size:21px;letter-spacing:-.65px;display:flex;gap:12px;align-items:center}
+a{color:var(--text);text-underline-offset:5px;font-size:15px}
+:focus-visible{outline:3px solid #fff;outline-offset:4px}
+h1,h2,p{margin:0}
+h1{font-size:36px;letter-spacing:-1.4px;line-height:1.2}
+.top{margin:36px 0 32px;flex-wrap:wrap}
+.top p{color:var(--mute);margin-top:6px}
+button,select{background:var(--panel);color:var(--text);font:600 16px Arial,sans-serif;cursor:pointer;border:1px solid #525f65;border-radius:6px;min-height:44px;padding:10px 15px}
+button:hover,select:hover{border-color:var(--accent)}
+main{display:grid;grid-template-columns:49% 46%;gap:5%;align-items:start}
+section,article{min-width:0}
+section{padding:15px 0}
+.label{font:normal 14px/1.5 var(--mono);text-transform:uppercase;letter-spacing:1.3px;color:var(--mute)}
+#filter{display:flex;background:#21272a;padding:4px;border-radius:7px}
+#filter button{border:0;background:transparent;color:var(--mute);min-height:36px;padding:7px 16px;font-size:15px}
+#filter button:hover{color:white}
+#filter [aria-pressed=true],#filter [aria-pressed=true]:hover{background:var(--accent);color:#121a12}
+#result{padding:13px 0 26px;border-bottom:1px solid var(--line)}
+#mean{font:600 clamp(68px,7.5vw,96px)/1.12 var(--mono);color:var(--accent);letter-spacing:-.075em;margin-right:16px}
+.unit{font:18px var(--mono);color:#d0d9db;white-space:nowrap}
+#calc{color:#d0d9db;font:16px/1.5 var(--mono);margin-top:8px}
+.legend{margin:26px 0 11px}
+#runs{display:grid;gap:8px}
+.run{display:grid;grid-template-columns:81px 1fr 68px;align-items:center;gap:13px;text-align:left;min-height:59px;font-weight:500;background:none;border-color:transparent}
+.run[aria-pressed=true]{background:#222b28;border-color:#86b85d}
+.run:hover{background:#23292c}
+.track{height:20px;background:#282f32}
+.bar{display:block;height:100%;background:repeating-linear-gradient(to right,var(--accent) 0 6px,transparent 6px 8px)}
+.excluded .bar{background:repeating-linear-gradient(to right,#93a0a6 0 6px,transparent 6px 8px)}
+.rate{text-align:right;font:600 17px var(--mono)}
+.hint{margin:17px 0;color:var(--mute)}
+#phase{font-size:24px;letter-spacing:-.6px}
+article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:23px 27px}
+#included{font:14px var(--mono);color:var(--accent)}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:15px 9px;margin:19px 0 23px}
+dt{color:var(--mute);font-size:15px}
+dd{margin:3px 0 0;font:600 20px var(--mono)}
+#response{white-space:pre-wrap;margin-top:14px;line-height:1.55}
+.raw{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin-top:14px;cursor:pointer}
+.raw input{margin:0;width:18px;height:18px;accent-color:var(--accent)}
+#response p+p{margin-top:9px}
+details{border-top:1px solid var(--line);padding-top:15px;margin-top:19px}
+summary{cursor:pointer;font-weight:600;color:#deebef}
+details p{margin-top:12px;overflow-wrap:anywhere}
+footer{padding:19px 0 36px;color:var(--mute)}
+footer .row{flex-wrap:wrap}
+#device{font:14px/1.6 var(--mono)}
+#digest{font:14px/1.6 var(--mono)}
+@media(max-width:1030px){
+ main{grid-template-columns:48% 49%;gap:3%}.wrap{padding:0 22px}article{padding:19px}
+ .run{padding:9px;grid-template-columns:69px 1fr 64px;gap:9px}#filter button{padding:8px 10px}
+}
+@media(max-width:825px){
+ .wrap{max-width:610px;padding:0 17px}header .row{min-height:60px}.brand{font-size:18px;gap:8px}
+ main{display:flex;flex-direction:column;gap:0;align-items:stretch}section{display:contents}.notes{order:1}#runs{margin-bottom:16px}.top{margin:24px 0 22px;gap:17px}h1{font-size:30px}.controls{width:100%;gap:8px}
+ select{min-width:0;flex:1;padding:9px 5px;font-size:15px}.controls button{padding:8px 11px}
+ #mean{font-size:clamp(52px,16vw,72px);margin-right:10px}.unit{font-size:16px}
+ #result{padding:9px 0 17px}#calc{font-size:14px}.legend{margin:18px 0 7px}
+ .run{min-height:49px}.track{height:16px}.hint{margin:12px 0 3px}
+ .label{letter-spacing:.6px}article{padding:17px}dd{font-size:18px}
+}
+@media(max-width:385px){.controls{flex-wrap:wrap}.controls select{flex-basis:100%;font-size:15px}section>.row:first-child{flex-wrap:wrap}.brand{font-size:16px}#phase{font-size:20px}}
+</style>
+<header>
+ <div class="wrap row">
+  <div class="brand"><svg width="31" height="30" viewBox="0 0 31 30" fill="#bbf572" aria-hidden="true">
+   <path d="M1 27V17h5v10zm8 0V10h5v17zm8 0V3h5v24zm8 0V8h5v19z"/>
+  </svg>RTX Local LLM Lab</div>
+  <a href="https://github.com/agammann/rtx-local-llm-lab">GitHub</a>
+ </div>
+</header>
+<div class="wrap">
+ <div class="row top">
+  <div><h1>Generation speed</h1><p>Five saved Ollama sessions · No GPU or live model needed</p></div>
+  <div class="row controls">
+   <select id="session" aria-label="Recorded session"></select>
+   <button id="reset">Reset</button>
+  </div>
+ </div>
+ <main>
+  <section>
+   <div class="row">
+    <h2 class="label">Average rate</h2>
+    <div id="filter" role="group" aria-label="Requests in average">
+     <button>Warm</button><button id="first">Cold</button><button>All</button>
+    </div>
+   </div>
+   <div id="result" aria-live="polite" aria-atomic="true">
+    <span id="mean"></span><span class="unit">tokens/s</span>
+    <p id="calc"></p>
+   </div>
+   <div class="row legend label"><span>Inspect a request</span><span>Tokens/s</span></div>
+   <div id="runs" role="group" aria-label="Request inspector"></div>
+   <div class="notes">
+   <p class="hint" id="explain"></p>
+   <p class="hint">The CLI averages only warm requests. Generation rates exclude loading and prompt processing.</p>
+   </div>
+  </section>
+  <article aria-live="polite" aria-label="Selected request">
+   <div class="row"><h2 id="phase"></h2><span id="included"></span></div>
+   <dl>
+    <div><dt>Total time</dt><dd id="total"></dd></div>
+    <div><dt>Load time</dt><dd id="load"></dd></div>
+    <div><dt>Prompt tokens</dt><dd id="input"></dd></div>
+    <div><dt>Output tokens</dt><dd id="output"></dd></div>
+   </dl>
+   <div class="row label"><span>Saved output</span><span id="stop"></span></div>
+   <div id="response"></div>
+   <label class="raw"><input id="raw" type="checkbox"> Raw text</label>
+   <details id="promptBox"><summary>Original prompt</summary><p id="prompt"></p></details>
+  </article>
+ </main>
+ <footer>
+  <div class="row"><span id="device"></span><a id="fixture">Session JSON</a></div>
+  <details id="metadata">
+   <summary>Session details</summary>
+   <p id="hardware"></p><p id="digest"></p>
+   <p>Each session uses a monitor troubleshooting prompt. Runtime versions, drivers and session conditions vary. These observations do not establish general speed or answer quality.</p>
+  </details>
+ </footer>
+</div>
+<script>
+'use strict';
+// Saved strings are shared across requests only when they match exactly.
+const prompts = [
+  "In exactly three numbered lines, explain these non-invasive checks for a monitor with no image: power indicator, cable seating, and selected input source. Do not add other checks. /no_think",
+  "In exactly three numbered lines, explain these non-invasive checks for a monitor with no image: power indicator, cable seating, and selected input source. Do not add other checks."
+];
+const outputs = [
+  "In exactly three numbered lines, here are the non-invasive checks for a monitor with no image:\n\n1. **Check the power indicator** to confirm the monitor is receiving power.  \n2. **Verify the cable seating** to ensure the cable is properly connected and seated.  \n3. **Confirm the selected input source** by checking the display settings or menu options.",
+  "1. Verify the power indicator is lit to confirm the monitor is receiving power.  \n2. Ensure the video cable is securely seated at both the monitor and source ends.  \n3. Confirm the correct input source is selected using the monitor’s input switch or button.",
+  "1. Verify the power indicator is lit to confirm the monitor is receiving power.  \n2. Ensure all cables are securely seated at both the monitor and source ends.  \n3. Confirm the correct input source is selected using the monitor’s input switch or button.",
+  "In exactly three numbered lines, here are the non-invasive checks for a monitor with no image:\n\n1. **Check the power indicator** to confirm the monitor is receiving power.  \n2. **Verify the cable seating** by ensuring the cable is properly connected to both the monitor and the source device.  \n3. **Confirm the selected input source** by checking the input menu on the monitor or using the source selection buttons.",
+  "In exactly three numbered lines, here are the non-invasive checks for a monitor with no image:\n\n1. **Check the power indicator** to confirm the monitor is receiving power.  \n2. **Verify the cable seating** by ensuring the cable is properly connected to both the monitor and the source device.  \n3. **Confirm the selected input source** by checking the input menu on the monitor or using the source selection button."
+];
+// Per run: phase, total ms, load ms, prompt and output counts, tokens/s, stop reason, output index.
+const sessions = [
+  {
+    "file": "2026-10-08-v1-qwen3-1.7b.json",
+    "utc": "2026-10-08T03:30:36",
+    "model": "qwen3:1.7b",
+    "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU, 6144 MiB, 616.92",
+    "ollama": "0.35.0",
+    "vram": 1702593821,
+    "prompt": 0,
+    "runs": [
+      [
+        "cold",
+        52236.2,
+        27802.81,
+        56,
+        75,
+        9.49,
+        "stop",
+        0
+      ],
+      [
+        "warm",
+        691.05,
+        2.61,
+        56,
+        75,
+        111.83,
+        "stop",
+        0
+      ],
+      [
+        "warm",
+        686.99,
+        2.07,
+        56,
+        75,
+        111.9,
+        "stop",
+        0
+      ]
+    ]
+  },
+  {
+    "file": "2026-10-02-qwen3-4b-instruct.json",
+    "utc": "2026-10-02T11:44:45",
+    "model": "qwen3:4b-instruct",
+    "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU, 6144 MiB, 616.92",
+    "ollama": "0.35.0",
+    "vram": 3178149969,
+    "prompt": 0,
+    "runs": [
+      [
+        "cold",
+        19131.86,
+        7845.84,
+        48,
+        54,
+        39.36,
+        "stop",
+        1
+      ],
+      [
+        "warm",
+        1365.77,
+        2.86,
+        48,
+        53,
+        40.05,
+        "stop",
+        2
+      ],
+      [
+        "warm",
+        1345.0,
+        2.34,
+        48,
+        53,
+        40.67,
+        "stop",
+        2
+      ],
+      [
+        "warm",
+        1352.09,
+        3.18,
+        48,
+        53,
+        40.41,
+        "stop",
+        2
+      ]
+    ]
+  },
+  {
+    "file": "2026-10-02-qwen3-1.7b.json",
+    "utc": "2026-10-02T11:44:19",
+    "model": "qwen3:1.7b",
+    "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU, 6144 MiB, 616.92",
+    "ollama": "0.35.0",
+    "vram": 1702593821,
+    "prompt": 0,
+    "runs": [
+      [
+        "cold",
+        3074.95,
+        2006.66,
+        56,
+        75,
+        79.19,
+        "stop",
+        0
+      ],
+      [
+        "warm",
+        949.1,
+        2.76,
+        56,
+        75,
+        81.07,
+        "stop",
+        0
+      ],
+      [
+        "warm",
+        977.7,
+        2.63,
+        56,
+        75,
+        78.16,
+        "stop",
+        0
+      ],
+      [
+        "warm",
+        974.38,
+        2.92,
+        56,
+        75,
+        78.54,
+        "stop",
+        0
+      ]
+    ]
+  },
+  {
+    "file": "qwen3-4b-instruct.json",
+    "utc": "2026-09-26T03:53:31",
+    "model": "qwen3:4b-instruct",
+    "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU, 6144 MiB, 581.86",
+    "ollama": "0.34.4",
+    "vram": 3178149969,
+    "prompt": 0,
+    "runs": [
+      [
+        "initial",
+        6149.96,
+        4594.01,
+        48,
+        54,
+        40.57,
+        null,
+        1
+      ],
+      [
+        "warm",
+        1372.44,
+        1.27,
+        48,
+        53,
+        40.32,
+        null,
+        2
+      ],
+      [
+        "warm",
+        1419.15,
+        2.02,
+        48,
+        53,
+        39.36,
+        null,
+        2
+      ],
+      [
+        "warm",
+        1345.46,
+        1.36,
+        48,
+        53,
+        40.41,
+        null,
+        2
+      ]
+    ]
+  },
+  {
+    "file": "qwen3-1.7b.json",
+    "utc": "2026-09-26T03:48:10",
+    "model": "qwen3:1.7b",
+    "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU, 6144 MiB, 581.86",
+    "ollama": "0.34.4",
+    "vram": 1702593821,
+    "prompt": 1,
+    "runs": [
+      [
+        "initial",
+        1166.3,
+        1.58,
+        52,
+        87,
+        77.36,
+        null,
+        3
+      ],
+      [
+        "warm",
+        1234.85,
+        2.06,
+        52,
+        87,
+        72.1,
+        null,
+        4
+      ],
+      [
+        "warm",
+        1153.09,
+        2.28,
+        52,
+        87,
+        77.48,
+        null,
+        4
+      ],
+      [
+        "warm",
+        1213.26,
+        1.76,
+        52,
+        87,
+        72.89,
+        null,
+        4
+      ]
+    ]
+  }
+];
+const get = id => document.getElementById(id);
+const filters = Array.from(get('filter').children);
+const ms = value => value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' ms';
+let runs, mode, outputText;
+function nameOf(i) {
+  if (i) return 'Warm '+i;
+  return runs[0][0]==='cold' ? 'Cold' : 'Initial';
+}
+function counts(i) {
+  return mode===2 || (mode===0 ? i>0 : i===0);
+}
+function inspect(i) {
+  const [,total,load,input,output,,stop,response] = runs[i];
+  Array.from(get('runs').children).forEach((b,j) => b.setAttribute('aria-pressed',i===j));
+  get('phase').textContent = nameOf(i);
+  get('included').textContent = counts(i) ? 'In average' : 'Outside average';
+  get('total').textContent = ms(total);
+  get('load').textContent = ms(load);
+  get('input').textContent = input;
+  get('output').textContent = output;
+  get('stop').textContent = stop ? 'End · '+stop : 'End unrecorded';
+  outputText = outputs[response];
+  showOutput();
+}
+// Preserve the exact saved text on demand. Only the known bold markers are formatted.
+function showOutput() {
+  const box = get('response');
+  if (get('raw').checked) {
+    box.textContent = outputText;
+    return;
+  }
+  box.replaceChildren();
+  for (const line of outputText.split('\n').filter(Boolean)) {
+    const p = document.createElement('p');
+    line.split('**').forEach((text,i) => {
+      const span = document.createElement(i%2?'strong':'span');
+      span.textContent = text;
+      p.append(span);
+    });
+    box.append(p);
+  }
+}
+function average(index) {
+  mode = index;
+  filters.forEach((b,i)=>b.setAttribute('aria-pressed',i===mode));
+  Array.from(get('runs').children).forEach((b,i)=>b.classList.toggle('excluded',!counts(i)));
+  const rates = runs.filter((r,i)=>counts(i)).map(r=>r[5]);
+  const mean = rates.reduce((sum,r)=>sum+r,0)/rates.length;
+  get('mean').textContent = mean.toFixed(2);
+  get('calc').textContent = rates.length===1 ? nameOf(0)+' request only' :
+    '('+rates.map(r=>r.toFixed(2)).join(' + ')+') ÷ '+rates.length;
+  inspect(mode===0?1:0);
+}
+function loadSession(index) {
+  get('session').selectedIndex = index;
+  const s = sessions[index];
+  runs = s.runs;
+  get('first').textContent = nameOf(0);
+  get('explain').textContent = runs[0][0]==='cold' ?
+    'Cold means Ollama did not report the model as loaded before the first request.' :
+    'Initial means the recorder did not check whether the model was already loaded.';
+  get('device').textContent = 'RTX 3050 6GB Laptop GPU · Ollama '+s.ollama+' · '+s.vram.toLocaleString('en-US')+' bytes in VRAM';
+  get('hardware').textContent = s.utc.replace('T',' ')+' UTC · '+s.model+' · '+s.gpu;
+  get('digest').textContent = 'Model digest · '+s.digest;
+  get('fixture').href = 'https://github.com/agammann/rtx-local-llm-lab/blob/2a39bc837c48e0f51cc0edd2df3783710d1da92c/results/'+s.file;
+  get('prompt').textContent = prompts[s.prompt];
+  const peak = Math.max(...runs.map(r=>r[5]));
+  get('runs').replaceChildren(...runs.map((r,i)=>{
+    const button = document.createElement('button');
+    button.className = 'run';
+    button.onclick = () => inspect(i);
+    const track = document.createElement('span');
+    track.className = 'track';
+    const bar = document.createElement('span');
+    bar.className = 'bar';
+    bar.style.width = r[5]/peak*100+'%';
+    track.append(bar);
+    const rate = document.createElement('span');
+    rate.className = 'rate';
+    rate.textContent = r[5].toFixed(2);
+    button.append(nameOf(i),track,rate);
+    return button;
+  }));
+  average(0);
+}
+sessions.forEach(s=>{
+  const model = s.model.endsWith('1.7b') ? 'Qwen3 1.7B' : 'Qwen3 4B Instruct';
+  const day = new Date(s.utc+'Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  get('session').add(new Option(day+' · '+model));
+});
+filters.forEach((b,i)=>b.onclick = () => average(i));
+get('raw').onchange = showOutput;
+get('session').onchange = event => loadSession(event.target.selectedIndex);
+get('reset').onclick = () => {
+  get('raw').checked = false;
+  get('promptBox').open = get('metadata').open = false;
+  loadSession(0);
+};
+loadSession(0);
+</script>
+</html>
