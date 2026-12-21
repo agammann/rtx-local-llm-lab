@@ -4,6 +4,8 @@ Measure a local Ollama model's generation rate, first-request loading time and r
 
 This is a small command-line lab for developers. It uses Python's standard library, runs against a local Ollama server, and needs no API key or paid model service. It measures one fixed monitor-check prompt; it does not establish general model speed or answer quality.
 
+In [one recorded session](results/2026-10-08-v1-qwen3-1.7b.json), Qwen3 1.7B averaged **111.87 tokens per second** on an RTX 3050 6GB Laptop GPU. The average uses the two warm requests. The file also includes the cold start so you can compare all three timings.
+
 ## Get a first result
 
 1. Install **Python 3.10 or newer** and [Ollama](https://ollama.com/download). The real v1 check used native Windows Ollama **0.35.0**. Start Ollama and leave it running.
@@ -19,8 +21,6 @@ ollama ps
 ```
 
 Run `--preflight` on its own to check the defaults, or supply the same `--url` and `--model` as the benchmark. It reads only the Ollama version and installed model list. If it fails, start Ollama and check the exact tag with `ollama list` before retrying. A pass confirms metadata only. It generates no text, measures no performance and writes no result.
-
-If Ollama is unavailable, open the [saved Qwen3 1.7B result](results/2026-10-08-v1-qwen3-1.7b.json) to inspect a previous session’s responses and timings offline.
 
 Models reported as remote or cloud are rejected before generation. The tool uses locally installed weights only.
 
