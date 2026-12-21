@@ -229,6 +229,9 @@ def main():
             raise RuntimeError("selected model digest is not listed by /api/ps after inference")
         if type(loaded.get("size_vram")) is not int or loaded["size_vram"] < 0:
             raise RuntimeError("/api/ps did not report a valid VRAM allocation")
+        context = loaded.get("context_length")
+        if context is not None and (type(context) is not int or context <= 0):
+            raise RuntimeError("/api/ps reported an invalid context_length")
         warm = [item["generation_tokens_per_second"] for item in responses[1:]]
         record = {
             "format": "rtx-local-llm-lab",
@@ -247,7 +250,7 @@ def main():
             "loaded_model_vram_bytes": loaded.get("size_vram"),
             "prompt": PROMPT,
             "request_settings": {"temperature": 0, "num_predict": 120, "num_ctx": args.context, "think": False, "keep_alive": "10m"},
-            "loaded_context_length": loaded.get("context_length"),
+            "loaded_context_length": context,
             "warm_generation_tokens_per_second_mean": round(statistics.mean(warm), 2),
             "runs": responses,
         }

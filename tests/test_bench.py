@@ -75,6 +75,14 @@ class BenchmarkTests(unittest.TestCase):
                 server.shutdown()
                 worker.join()
 
+    def test_invalid_loaded_context_preserves_output(self):
+        for value in (-1, True):
+            model = {"name": "fixture:latest", "size_vram": 0, "context_length": value}
+            result, record, _ = self.run_benchmark(
+                existing=True, overwrite=True, get_overrides={"/api/ps": {"models": [model]}})
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(record, {"previous": True})
+
     def test_preflight_only_reads_metadata(self):
         for overrides, code, message in [
             ({}, 0, "No benchmark run"),
