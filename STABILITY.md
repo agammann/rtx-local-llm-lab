@@ -1,6 +1,6 @@
 # RTX Local LLM Lab v1
 
-Version 1.0.4 is a Python command-line measurement tool for a local Ollama runtime. It uses a fixed public prompt, records the exact installed model digest and available runtime details, distinguishes initial residency, and calculates generation throughput from Ollama's own counters. It does not rank models or establish general answer quality.
+Version 1.0.5 is a Python command-line measurement tool for a local Ollama runtime. It uses a fixed public prompt, records the exact installed model digest and available runtime details, distinguishes initial residency, and calculates generation throughput from Ollama's own counters. It does not rank models or establish general answer quality.
 
 ## Supported behavior
 

@@ -21,7 +21,7 @@ PROMPT = (
     "monitor with no image: power indicator, cable seating, and selected input "
     "source. Do not add other checks. /no_think"
 )
-VERSION = "1.0.4"
+VERSION = "1.0.5"
 
 
 class OllamaUnavailable(RuntimeError):
@@ -272,7 +272,7 @@ def main():
         print(f"{action} failed: Could not reach Ollama at {origin}. "
               "Start Ollama, check the port and retry.", file=sys.stderr)
         return 1
-    except (OSError, RuntimeError, KeyError, ValueError) as exc:
+    except (OSError, RuntimeError, KeyError, ValueError, OverflowError) as exc:
         if args.preflight:
             print(f"Preflight failed: {exc}. Check that Ollama is running and the model is local.", file=sys.stderr)
         else:

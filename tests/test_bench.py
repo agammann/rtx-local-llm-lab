@@ -188,7 +188,8 @@ class BenchmarkTests(unittest.TestCase):
             self.assertEqual(run["prompt_tokens"], 0)
 
     def test_invalid_measurements_fail_without_writing_results(self):
-        for invalid in ({"eval_duration": 0}, {"eval_count": None}, {"load_duration": -1},
+        for invalid in ({"eval_duration": 0}, {"eval_count": None}, {"eval_count": 10**350},
+                        {"load_duration": -1},
                         {"prompt_eval_count": -1}, {"prompt_eval_count": False}, {"prompt_eval_count": None}):
             with self.subTest(invalid=invalid):
                 result, record, _calls = self.run_benchmark(invalid=invalid)

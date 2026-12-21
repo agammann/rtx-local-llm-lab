@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.5
+
+- Preserve generated text verbatim, including leading and trailing whitespace.
+- Accept zero or omitted prompt counts. Reject malformed prompt counts and report numeric overflow without a traceback.
+- Check reported generation models against the selected tag and local aliases with the same digest. Failed checks preserve existing results even with `--overwrite`.
+
 ## 1.0.4
 
 - Show the local endpoint and how to retry when preflight or a benchmark cannot reach Ollama.

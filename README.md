@@ -11,8 +11,8 @@ In [one recorded session](results/2026-10-08-v1-qwen3-1.7b.json), Qwen3 1.7B ave
 ## Get a first result
 
 1. Install **Python 3.10 or newer** and [Ollama](https://ollama.com/download). The real v1 check used native Windows Ollama **0.35.0**. Start Ollama and leave it running.
-2. Download `rtx-local-llm-lab_1.0.4_source.zip` and `SHA256SUMS` from the [v1.0.4 release](https://github.com/agammann/rtx-local-llm-lab/releases/tag/v1.0.4), verify the checksum and extract the archive.
-3. Open a terminal in the extracted `rtx-local-llm-lab_1.0.4` folder. In PowerShell:
+2. Download `rtx-local-llm-lab_1.0.5_source.zip` and `SHA256SUMS` from the [v1.0.5 release](https://github.com/agammann/rtx-local-llm-lab/releases/tag/v1.0.5), verify the checksum and extract the archive.
+3. Open a terminal in the extracted `rtx-local-llm-lab_1.0.5` folder. In PowerShell:
 
 ```powershell
 python .\bench.py --version
@@ -38,7 +38,7 @@ The tool accepts loopback HTTP endpoints (`127.0.0.1`, `localhost` or `::1`). It
 
 The installed model must report a nonblank string digest before generation. Reported loaded digests select residency and final allocation. Runtime entries that omit their digest can match the selected tag. A final digest mismatch stops the measurement and preserves an earlier output file.
 
-On main, each generation that reports a model must match the selected tag or a local alias with the same digest in the installed or initially loaded list. Ollama's default registry, `library` namespace and `:latest` tag may be omitted. A mismatch stops the run before saving, even with `--overwrite`.
+Each generation that reports a model must match the selected tag or a local alias with the same digest in the installed or initially loaded list. Ollama's default registry, `library` namespace and `:latest` tag may be omitted. A mismatch stops the run before saving, even with `--overwrite`.
 
 If you started the model solely for this session, unload it when finished:
 
@@ -93,7 +93,7 @@ Each earlier mean uses three warm requests. The original script did not inspect 
 Developers can clone the pinned source tag instead of downloading the release ZIP:
 
 ```powershell
-git clone --branch v1.0.4 --depth 1 https://github.com/agammann/rtx-local-llm-lab.git
+git clone --branch v1.0.5 --depth 1 https://github.com/agammann/rtx-local-llm-lab.git
 cd rtx-local-llm-lab
 python -m unittest discover -s tests -v
 python .\bench.py --help
