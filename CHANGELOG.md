@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.6
+
+- Require a positive integer when `/api/ps` reports a non-null `context_length` after generation.
+- Preserve existing results on invalid context lengths, even with `--overwrite`.
+
 ## 1.0.5
 
 - Preserve generated text verbatim, including leading and trailing whitespace.

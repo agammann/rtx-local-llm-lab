@@ -11,8 +11,8 @@ In [one recorded session](results/2026-10-08-v1-qwen3-1.7b.json), Qwen3 1.7B ave
 ## Get a first result
 
 1. Install **Python 3.10 or newer** and [Ollama](https://ollama.com/download). The real v1 check used native Windows Ollama **0.35.0**. Start Ollama and leave it running.
-2. Download `rtx-local-llm-lab_1.0.5_source.zip` and `SHA256SUMS` from the [v1.0.5 release](https://github.com/agammann/rtx-local-llm-lab/releases/tag/v1.0.5), verify the checksum and extract the archive.
-3. Open a terminal in the extracted `rtx-local-llm-lab_1.0.5` folder. In PowerShell:
+2. Download `rtx-local-llm-lab_1.0.6_source.zip` and `SHA256SUMS` from the [v1.0.6 release](https://github.com/agammann/rtx-local-llm-lab/releases/tag/v1.0.6), verify the checksum and extract the archive.
+3. Open a terminal in the extracted `rtx-local-llm-lab_1.0.6` folder. In PowerShell:
 
 ```powershell
 python .\bench.py --version
@@ -93,7 +93,7 @@ Each earlier mean uses three warm requests. The original script did not inspect 
 Developers can clone the pinned source tag instead of downloading the release ZIP:
 
 ```powershell
-git clone --branch v1.0.5 --depth 1 https://github.com/agammann/rtx-local-llm-lab.git
+git clone --branch v1.0.6 --depth 1 https://github.com/agammann/rtx-local-llm-lab.git
 cd rtx-local-llm-lab
 python -m unittest discover -s tests -v
 python .\bench.py --help
