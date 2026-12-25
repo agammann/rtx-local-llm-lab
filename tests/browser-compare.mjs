@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+const tools = process.env.RTX_PLAYWRIGHT_DIR;
+if (!tools) throw new Error('RTX_PLAYWRIGHT_DIR is required');
+const require = createRequire(path.join(tools, 'package.json'));
+const { chromium } = require('playwright');
+const executablePath = process.env.DEMO_CHROMIUM;
+const browser = await chromium.launch({headless:true,...(executablePath ? {executablePath,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']} : {})});
+try {
+  for (const width of [1280,320]) {
+    const page = await browser.newPage({viewport:{width,height:844}});
+    const errors=[], external=[];
+    page.on('pageerror', error=>errors.push(error.message));
+    page.on('request', request=>{if(/^https?:/.test(request.url()))external.push(request.url());});
+    await page.goto(new URL('../docs/try-it.html',import.meta.url).href);
+    const values=()=>page.locator('#compareResult p').allTextContents();
+    const metric=page.getByLabel('Metric',{exact:true});
+    let result=await values();
+    assert.equal(result.length,2);
+    assert.ok(result[0].endsWith('111.87 tokens/s'));
+    await metric.selectOption('firstRate');
+    result=await values();
+    assert.ok(result[0].endsWith('9.49 tokens/s (cold)'));
+    assert.ok(result[1].endsWith('39.36 tokens/s (cold)'));
+    await metric.selectOption('allRate');
+    assert.ok((await values())[0].endsWith('77.74 tokens/s'));
+    await metric.selectOption('warmTotal');
+    assert.ok((await values())[0].endsWith('689.02 ms'));
+    await metric.selectOption('firstLoad');
+    assert.ok((await values())[0].endsWith('27,802.81 ms (cold)'));
+    await metric.selectOption('vram');
+    assert.ok((await values())[0].endsWith('1,702,593,821 bytes'));
+    await page.getByLabel('Compare with',{exact:true}).selectOption({index:4});
+    assert.notEqual((await values())[0],(await values())[1]);
+    await metric.selectOption('firstRate');
+    assert.match((await values())[1],/initial; load status unrecorded/);
+    await page.getByRole('button',{name:'All',exact:true}).click();
+    assert.ok((await values())[0].endsWith('9.49 tokens/s (cold)'));
+    await page.getByLabel('Recorded session',{exact:true}).selectOption({index:1});
+    assert.ok((await values())[0].endsWith('39.36 tokens/s (cold)'));
+    await page.getByRole('button',{name:'Reset',exact:true}).click();
+    assert.equal(await metric.inputValue(),'warmRate');
+    assert.ok((await values())[0].endsWith('111.87 tokens/s'));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(external,[]);
+    await page.close();
+    console.log('Recorded session comparison passed:',width+'px');
+  }
+}finally{await browser.close();}

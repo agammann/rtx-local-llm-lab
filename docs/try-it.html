@@ -124,8 +124,19 @@ footer .row{flex-wrap:wrap}
   </article>
  </main>
  <section aria-label="Compare recorded sessions" style="margin-top:1rem">
-  <h2>Compare recorded sessions</h2><p>Choose another recorded configuration. Averages use successful recorded request rates and the warm filter defined above; no live benchmarking.</p>
-  <label>Compare with <select id="compareSession"></select></label>
+  <h2>Compare recorded sessions</h2><p>Choose another recorded configuration and a metric. The comparison uses its own selection, independent of the request inspector above. No live benchmarking.</p>
+  <div class="row" style="flex-wrap:wrap;justify-content:flex-start;margin-top:12px;align-items:start">
+   <div style="display:grid;gap:4px;min-width:0;max-width:100%"><label for="compareSession">Compare with</label><select id="compareSession" style="max-width:100%"></select></div>
+   <div style="display:grid;gap:4px;min-width:0;max-width:100%"><label for="compareMetric">Metric</label><select id="compareMetric" style="max-width:100%">
+    <option value="warmRate">Warm mean generation rate</option>
+    <option value="firstRate">First recorded request rate</option>
+    <option value="allRate">All recorded requests mean rate</option>
+    <option value="warmTotal">Warm mean total time</option>
+    <option value="firstLoad">First recorded request load time</option>
+    <option value="vram">Recorded VRAM bytes</option>
+   </select></div>
+  </div>
+  <p class="hint" id="compareHint"></p>
   <div id="compareResult" role="status" style="margin-top:.8rem;overflow-wrap:anywhere;display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))"></div>
  </section>
  <footer>
@@ -496,24 +507,40 @@ sessions.forEach(s=>{
   get('session').add(new Option(day+' · '+model));
   get('compareSession').add(new Option(day+' · '+model));
 });
+const mean = values => values.length ? values.reduce((sum,v)=>sum+v,0)/values.length : null;
+const firstPhase = s => s.runs[0][0]==='cold' ? 'cold' : 'initial; load status unrecorded';
+const rate = v => v===null ? 'Not recorded' : v.toFixed(2)+' tokens/s';
+const duration = v => v===null ? 'Not recorded' : ms(v);
+const metrics = {
+  warmRate: {hint:'Mean of the successful recorded warm-request generation rates. Excludes loading and prompt processing.', value:s=>rate(mean(s.runs.slice(1).map(r=>r[5])))},
+  firstRate: {hint:'Generation rate of the first recorded request. Cold and unverified initial conditions are distinguished per session.', value:s=>rate(s.runs[0][5])+' ('+firstPhase(s)+')'},
+  allRate: {hint:'Arithmetic mean of all recorded request generation rates, including the first request.', value:s=>rate(mean(s.runs.map(r=>r[5])))},
+  warmTotal: {hint:'Mean total elapsed milliseconds of recorded warm requests (including work outside generation).', value:s=>duration(mean(s.runs.slice(1).map(r=>r[1])))},
+  firstLoad: {hint:'First recorded request load duration in milliseconds; this does not prove cold loading if prior status was not checked.', value:s=>duration(s.runs[0][2])+' ('+firstPhase(s)+')'},
+  vram: {hint:'Recorded model VRAM residency bytes; not peak or total GPU usage.', value:s=>s.vram.toLocaleString('en-US')+' bytes'}
+};
 function compareSessions() {
   const indexes = [get('session').selectedIndex,get('compareSession').selectedIndex];
+  const metric = metrics[get('compareMetric').value];
+  get('compareHint').textContent=metric.hint;
   const target=get('compareResult'); target.replaceChildren();
   for (const [i,index] of indexes.entries()) {
-    const s=sessions[index], warm=s.runs.slice(1).map(r=>r[5]);
+    const s=sessions[index];
     const p=document.createElement('p');
-    p.textContent=(i?'Compared: ':'Selected: ')+s.model+' · '+s.utc+' UTC · Ollama '+s.ollama+' · warm mean '+(warm.reduce((sum,r)=>sum+r,0)/warm.length).toFixed(2)+' tokens/s · '+s.vram.toLocaleString('en-US')+' VRAM bytes';
+    p.textContent=(i?'Compared: ':'Selected: ')+s.model+' · '+s.utc+' UTC · Ollama '+s.ollama+' · '+metric.value(s);
     target.append(p);
   }
 }
 get('compareSession').selectedIndex=1;
 get('compareSession').onchange=compareSessions;
+get('compareMetric').onchange=compareSessions;
 filters.forEach((b,i)=>b.onclick = () => average(i));
 get('raw').onchange = showOutput;
 get('session').onchange = event => loadSession(event.target.selectedIndex);
 get('reset').onclick = () => {
   get('raw').checked = false;
   get('compareSession').selectedIndex=1;
+  get('compareMetric').value='warmRate';
   get('promptBox').open = get('metadata').open = false;
   loadSession(0);
 };

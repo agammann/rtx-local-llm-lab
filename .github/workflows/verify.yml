@@ -42,8 +42,26 @@ jobs:
           name: rtx-lab-release
           path: release-artifacts/
           if-no-files-found: error
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.19.0
+      - name: Install isolated browser test tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rtx-browser-tools" --no-save --no-package-lock --ignore-scripts playwright@1.63.0
+          "$RUNNER_TEMP/rtx-browser-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercise recorded comparison in Chromium
+        run: node tests/browser-compare.mjs
+        env:
+          RTX_PLAYWRIGHT_DIR: ${{ runner.temp }}/rtx-browser-tools
   publish:
-    needs: verify
+    needs: [verify, browser]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
