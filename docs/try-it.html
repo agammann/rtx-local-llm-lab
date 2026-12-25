@@ -123,6 +123,11 @@ footer .row{flex-wrap:wrap}
    <details id="promptBox"><summary>Original prompt</summary><p id="prompt"></p></details>
   </article>
  </main>
+ <section aria-label="Compare recorded sessions" style="margin-top:1rem">
+  <h2>Compare recorded sessions</h2><p>Choose another recorded configuration. Averages use successful recorded request rates and the warm filter defined above; no live benchmarking.</p>
+  <label>Compare with <select id="compareSession"></select></label>
+  <div id="compareResult" role="status" style="margin-top:.8rem;overflow-wrap:anywhere"></div>
+ </section>
  <footer>
   <div class="row"><span id="device"></span><a id="fixture">Session JSON</a></div>
   <details id="metadata">
@@ -483,17 +488,32 @@ function loadSession(index) {
     return button;
   }));
   average(0);
+  compareSessions();
 }
 sessions.forEach(s=>{
   const model = s.model.endsWith('1.7b') ? 'Qwen3 1.7B' : 'Qwen3 4B Instruct';
   const day = new Date(s.utc+'Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   get('session').add(new Option(day+' · '+model));
+  get('compareSession').add(new Option(day+' · '+model));
 });
+function compareSessions() {
+  const indexes = [get('session').selectedIndex,get('compareSession').selectedIndex];
+  const target=get('compareResult'); target.replaceChildren();
+  for (const [i,index] of indexes.entries()) {
+    const s=sessions[index], warm=s.runs.slice(1).map(r=>r[5]);
+    const p=document.createElement('p');
+    p.textContent=(i?'Compared: ':'Selected: ')+s.model+' · '+s.utc+' UTC · Ollama '+s.ollama+' · warm mean '+(warm.reduce((sum,r)=>sum+r,0)/warm.length).toFixed(2)+' tokens/s · '+s.vram.toLocaleString('en-US')+' VRAM bytes';
+    target.append(p);
+  }
+}
+get('compareSession').selectedIndex=1;
+get('compareSession').onchange=compareSessions;
 filters.forEach((b,i)=>b.onclick = () => average(i));
 get('raw').onchange = showOutput;
 get('session').onchange = event => loadSession(event.target.selectedIndex);
 get('reset').onclick = () => {
   get('raw').checked = false;
+  get('compareSession').selectedIndex=1;
   get('promptBox').open = get('metadata').open = false;
   loadSession(0);
 };
