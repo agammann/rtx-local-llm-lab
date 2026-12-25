@@ -524,6 +524,12 @@ function compareSessions() {
   const metric = metrics[get('compareMetric').value];
   get('compareHint').textContent=metric.hint;
   const target=get('compareResult'); target.replaceChildren();
+  if (indexes[0] === indexes[1]) {
+    const note=document.createElement('div');
+    note.style.gridColumn='1 / -1';
+    note.textContent='Same recorded session selected on both sides; these are identical observations, not two separate runs.';
+    target.append(note);
+  }
   for (const [i,index] of indexes.entries()) {
     const s=sessions[index];
     const p=document.createElement('p');

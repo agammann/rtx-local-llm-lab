@@ -39,6 +39,13 @@ try {
     assert.ok((await values())[0].endsWith('9.49 tokens/s (cold)'));
     await page.getByLabel('Recorded session',{exact:true}).selectOption({index:1});
     assert.ok((await values())[0].endsWith('39.36 tokens/s (cold)'));
+    await page.getByLabel('Compare with',{exact:true}).selectOption({index:1});
+    assert.match(await page.locator('#compareResult').textContent(),/Same recorded session selected on both sides/);
+    assert.equal((await values())[0].replace('Selected: ','').trim(),(await values())[1].replace('Compared: ','').trim());
+    await metric.selectOption('vram');
+    assert.match(await page.locator('#compareResult').textContent(),/Same recorded session/);
+    await page.getByLabel('Recorded session',{exact:true}).selectOption({index:0});
+    assert.doesNotMatch(await page.locator('#compareResult').textContent(),/Same recorded session/);
     await page.getByRole('button',{name:'Reset',exact:true}).click();
     assert.equal(await metric.inputValue(),'warmRate');
     assert.ok((await values())[0].endsWith('111.87 tokens/s'));
