@@ -126,7 +126,7 @@ footer .row{flex-wrap:wrap}
  <section aria-label="Compare recorded sessions" style="margin-top:1rem">
   <h2>Compare recorded sessions</h2><p>Choose another recorded configuration. Averages use successful recorded request rates and the warm filter defined above; no live benchmarking.</p>
   <label>Compare with <select id="compareSession"></select></label>
-  <div id="compareResult" role="status" style="margin-top:.8rem;overflow-wrap:anywhere"></div>
+  <div id="compareResult" role="status" style="margin-top:.8rem;overflow-wrap:anywhere;display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))"></div>
  </section>
  <footer>
   <div class="row"><span id="device"></span><a id="fixture">Session JSON</a></div>
