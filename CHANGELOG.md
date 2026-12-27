@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.7
+
+- Compare recorded benchmark configurations side by side and identify identical sessions.
+
 ## 1.0.6
 
 - Require a positive integer when `/api/ps` reports a non-null `context_length` after generation.

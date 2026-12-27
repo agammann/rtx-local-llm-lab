@@ -21,7 +21,7 @@ PROMPT = (
     "monitor with no image: power indicator, cable seating, and selected input "
     "source. Do not add other checks. /no_think"
 )
-VERSION = "1.0.6"
+VERSION = "1.0.7"
 
 
 class OllamaUnavailable(RuntimeError):
